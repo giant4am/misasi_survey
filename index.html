@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>2026 미사시 함께력 소속팀 운영 아이디어 설문</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     CONFIG — 여기에 Google Apps Script 웹앱 URL을 붙여넣으세요
+     브랜드 베이스: #470070 (미사시 메인 퍼플) + 골드 포인트
+     ============================================================ */
+  :root{
+    --brand:#470070;
+    --brand-light:#7A3FA8;
+    --gold:#F0D08A;
+    --gold-bright:#FFE2A8;
+    --gold-deep:#C9A24B;
+    --coral:#F2A48C;
+    --lilac:#CDB6EC;
+    --ink:#1A0033;
+    --ink-2:#2C0050;
+    --panel:rgba(56,8,96,.52);
+    --panel-soft:rgba(86,22,136,.40);
+    --line:rgba(240,208,138,.24);
+    --line-soft:rgba(205,182,236,.22);
+    --txt:#F2ECF9;
+    --txt-dim:#C3B0DC;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    color:var(--txt);
+    background:
+      radial-gradient(1200px 800px at 80% -10%, rgba(122,63,168,.45), transparent 60%),
+      radial-gradient(900px 700px at 8% 18%, rgba(71,0,112,.55), transparent 55%),
+      radial-gradient(1000px 900px at 50% 120%, rgba(150,70,190,.30), transparent 60%),
+      radial-gradient(700px 500px at 90% 75%, rgba(71,0,112,.40), transparent 60%),
+      linear-gradient(180deg, #12001F 0%, #28004A 45%, #36005C 100%);
+    min-height:100vh;
+    line-height:1.65;
+    overflow-x:hidden;
+  }
+  /* 별 배경 */
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+  .star{position:absolute;background:#fff;border-radius:50%;opacity:.7;animation:tw 4s infinite ease-in-out}
+  @keyframes tw{0%,100%{opacity:.2}50%{opacity:.9}}
+
+  .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 18px 80px}
+
+  /* 진행바 */
+  #progress{position:fixed;top:0;left:0;right:0;height:4px;background:rgba(255,255,255,.06);z-index:10}
+  #progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--gold-deep),var(--gold-bright));transition:width .3s ease;box-shadow:0 0 12px rgba(240,208,138,.6)}
+
+  /* 헤더 */
+  header{text-align:center;padding:64px 6px 30px}
+  .eyebrow{font-size:13px;letter-spacing:.28em;color:var(--gold);font-weight:500;margin-bottom:16px}
+  h1{
+    font-family:'Noto Serif KR',serif;
+    font-size:30px;line-height:1.4;margin:0 0 18px;font-weight:700;
+    background:linear-gradient(180deg,#FFF4DA,var(--gold) 70%,var(--gold-deep));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    text-shadow:0 0 40px rgba(240,208,138,.18);
+  }
+  .lead{color:var(--txt-dim);font-size:15px;max-width:560px;margin:0 auto;font-weight:300}
+  .lead b{color:var(--gold);font-weight:500}
+  .hero-divider{width:120px;height:1px;margin:26px auto 0;background:linear-gradient(90deg,transparent,var(--line),transparent)}
+
+  /* 카드 */
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line-soft);
+    border-radius:var(--radius);
+    padding:26px 22px;margin:18px 0;
+    backdrop-filter:blur(10px);
+    box-shadow:0 18px 50px -28px rgba(20,0,40,.85);
+  }
+  .sec-head{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+  .sec-num{
+    flex:0 0 auto;width:32px;height:32px;border-radius:50%;
+    display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--ink);
+    background:linear-gradient(140deg,var(--gold-bright),var(--gold-deep));
+    box-shadow:0 0 18px rgba(240,208,138,.35);
+  }
+  .sec-title{font-family:'Noto Serif KR',serif;font-size:19px;font-weight:700;color:var(--gold-bright)}
+  .sec-sub{font-size:13px;color:var(--txt-dim);margin:6px 0 0 44px;font-weight:300}
+
+  .q{margin-top:22px}
+  .q:first-of-type{margin-top:18px}
+  label.qlabel{display:block;font-size:15.5px;font-weight:500;margin-bottom:11px;color:var(--txt)}
+  .req{color:var(--coral);font-size:13px;margin-left:4px}
+  .hint{font-size:12.5px;color:var(--txt-dim);font-weight:300;margin:-6px 0 11px}
+
+  input[type=text],textarea,select{
+    width:100%;background:rgba(26,0,51,.55);
+    border:1px solid var(--line-soft);border-radius:12px;
+    color:var(--txt);font-family:inherit;font-size:15px;padding:13px 15px;
+    transition:border-color .2s, box-shadow .2s;outline:none;
+  }
+  textarea{resize:vertical;min-height:84px;line-height:1.6}
+  input::placeholder,textarea::placeholder{color:#8a73a8}
+  input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(240,208,138,.14)}
+  select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='%23F0D08A' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 15px center;padding-right:40px}
+  select option{background:#2A0049;color:var(--txt)}
+
+  /* 선택지 */
+  .options{display:flex;flex-direction:column;gap:9px}
+  .opt{
+    display:flex;align-items:flex-start;gap:11px;cursor:pointer;
+    border:1px solid var(--line-soft);border-radius:12px;padding:12px 14px;
+    background:rgba(46,10,82,.42);transition:.18s;
+  }
+  .opt:hover{border-color:var(--line);background:rgba(86,28,138,.5)}
+  .opt input{margin:0;width:0;height:0;opacity:0;position:absolute}
+  .opt .box{
+    flex:0 0 auto;width:20px;height:20px;margin-top:1px;border-radius:6px;
+    border:1.5px solid #7d63a8;display:grid;place-items:center;transition:.18s;
+  }
+  .opt.radio .box{border-radius:50%}
+  .opt .box svg{width:12px;height:12px;opacity:0;transform:scale(.5);transition:.18s}
+  .opt input:checked ~ .box{border-color:var(--gold);background:linear-gradient(140deg,var(--gold-bright),var(--gold-deep))}
+  .opt input:checked ~ .box svg{opacity:1;transform:scale(1)}
+  .opt input:checked ~ .otext{color:var(--gold-bright)}
+  .opt.sel{border-color:var(--gold);background:rgba(240,208,138,.09)}
+  .opt .otext{font-size:14.5px;transition:.18s}
+  .opt.disabled{opacity:.4;cursor:not-allowed}
+
+  .etc-input{margin-top:9px;display:none}
+  .etc-input.show{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+  .maxnote{font-size:12px;color:var(--gold-deep);margin-top:8px;font-weight:300}
+
+  /* 제출 */
+  .submit-wrap{text-align:center;margin-top:34px}
+  button.submit{
+    font-family:inherit;font-size:16px;font-weight:700;color:var(--ink);
+    border:none;border-radius:50px;padding:16px 52px;cursor:pointer;
+    background:linear-gradient(135deg,var(--gold-bright),var(--gold-deep));
+    box-shadow:0 12px 34px -12px rgba(240,208,138,.6);transition:.2s;
+  }
+  button.submit:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(240,208,138,.75)}
+  button.submit:active{transform:translateY(0)}
+  button.submit:disabled{opacity:.6;cursor:wait;transform:none}
+  .err-msg{color:var(--coral);font-size:13.5px;margin-top:14px;min-height:18px}
+
+  .footnote{text-align:center;color:var(--txt-dim);font-size:12.5px;margin-top:30px;font-weight:300;line-height:1.7}
+
+  /* 완료 화면 */
+  #done{display:none;text-align:center;padding:90px 16px 60px;position:relative;z-index:1}
+  #done.show{display:block;animation:fade .5s ease}
+  .done-star{font-size:56px;margin-bottom:20px;filter:drop-shadow(0 0 24px rgba(240,208,138,.6))}
+  #done h2{font-family:'Noto Serif KR',serif;font-size:26px;margin:0 0 16px;
+    background:linear-gradient(180deg,#FFF4DA,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #done p{color:var(--txt-dim);font-size:15px;max-width:440px;margin:0 auto 8px;font-weight:300}
+  #done .quote{margin-top:30px;font-family:'Noto Serif KR',serif;color:var(--gold);font-size:15px;font-style:italic}
+
+  @media(max-width:560px){
+    h1{font-size:24px}
+    header{padding:48px 4px 22px}
+    .card{padding:22px 16px}
+    .sec-title{font-size:17px}
+    .sec-sub{margin-left:0;margin-top:8px}
+  }
+</style>
+</head>
+<body>
+<div id="progress"><div id="progress-bar"></div></div>
+<div id="stars"></div>
+
+<div class="wrap" id="form-root">
+  <header>
+    <div class="eyebrow">2026 하반기 · 함께력 PLAYBOOK</div>
+    <h1>2026 미사시 함께력<br>소속팀 운영 아이디어 설문</h1>
+    <p class="lead">
+      하반기 미사시는 <b>"함께력"</b>을 중심으로 운영됩니다.
+      근테크팀처럼 각 소속팀이 개인의 성장과 공동체 기여를 동시에 경험할 수 있는 운영 방식을 함께 만들어가고자 합니다.<br><br>
+      여러분의 생각과 아이디어를 자유롭게 나눠주세요.<br>작은 의견 하나가 팀의 문화가 될 수 있습니다.
+    </p>
+    <div class="hero-divider"></div>
+  </header>
+
+  <!-- 1. 기본 정보 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">1</div><div class="sec-title">기본 정보</div></div>
+    <div class="q">
+      <label class="qlabel" for="name">이름 또는 닉네임<span class="req">*</span></label>
+      <input type="text" id="name" placeholder="예: 새벽거인">
+    </div>
+    <div class="q">
+      <label class="qlabel" for="team">현재 소속팀<span class="req">*</span></label>
+      <select id="team">
+        <option value="">선택해주세요...</option>
+        <option>북프팀</option>
+        <option>글쓰기팀</option>
+        <option>필사팀</option>
+        <option>근테크팀</option>
+        <option>한달기록팀</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- 2. 들어온 이유 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">2</div><div class="sec-title">내가 이 팀에 들어온 이유</div></div>
+    <div class="q">
+      <label class="qlabel">이 소속팀에 지원한 가장 큰 이유는 무엇인가요?</label>
+      <div class="options" data-radio="q3" data-etc="q3_etc"></div>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q4">이 팀 활동을 통해 개인적으로 가장 얻고 싶은 것은 무엇인가요?</label>
+      <textarea id="q4" placeholder="자유롭게 적어주세요"></textarea>
+    </div>
+  </section>
+
+  <!-- 3. 함께 이루고 싶은 목표 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">3</div><div class="sec-title">우리 팀이 함께 이루고 싶은 목표</div></div>
+    <div class="q">
+      <label class="qlabel" for="q5">하반기 동안 우리 팀이 함께 이루었으면 하는 목표는 무엇인가요?</label>
+      <textarea id="q5" placeholder="예: 개인전이 아닌 '팀 총합 홈트레이닝 500시간' 같은 공동의 결과물"></textarea>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q6">우리 팀만의 "상징적인 도전"이 있다면 어떤 것이 좋을까요?</label>
+      <textarea id="q6" placeholder="우리 팀만의 결과물 하나를 남긴다면?"></textarea>
+    </div>
+  </section>
+
+  <!-- 4. 기여할 수 있는 역할 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">4</div><div class="sec-title">내가 기여할 수 있는 역할</div></div>
+    <p class="sec-sub">역할은 책임자가 아닙니다. '잘하는 사람'보다 '해보고 싶은 사람' 🌟</p>
+    <div class="q">
+      <label class="qlabel">다음 중 내가 맡아볼 수 있는 역할을 모두 선택해주세요.</label>
+      <div class="options" data-check="q7" data-etc="q7_etc"></div>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q8">내가 가장 자신 있는 역할은 무엇인가요?</label>
+      <input type="text" id="q8" placeholder="예: 따뜻한 리마인드, 폭풍 리액션 등">
+    </div>
+  </section>
+
+  <!-- 5. 팀 문화 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">5</div><div class="sec-title">팀 문화를 어떻게 만들고 싶나요?</div></div>
+    <div class="q">
+      <label class="qlabel">우리 팀에 꼭 있었으면 하는 문화는 무엇인가요?</label>
+      <p class="hint">최대 3개까지 선택할 수 있어요.</p>
+      <div class="options" data-check="q9" data-max="3" data-etc="q9_etc"></div>
+      <div class="maxnote" id="q9-note"></div>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q10">근테크팀의 "첫 발자국 칭찬 릴레이"처럼 우리 팀에도 적용하고 싶은 응원 문화가 있다면?</label>
+      <textarea id="q10" placeholder="우리 팀만의 응원·리액션 아이디어"></textarea>
+    </div>
+  </section>
+
+  <!-- 6. 함께력 아이디어 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">6</div><div class="sec-title">함께력 아이디어</div></div>
+    <p class="sec-sub">우리의 연결이 누군가의 안전망이 됩니다 🌌</p>
+    <div class="q">
+      <label class="qlabel" for="q11">우리 팀 활동이 개인의 성장을 넘어 다른 사람이나 사회에 도움이 되려면 어떤 방식이 좋을까요?</label>
+      <textarea id="q11" placeholder="더 넓게 확장하는 아이디어"></textarea>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q12">연말 "별들의 축제"에서 우리 팀이 공유하면 좋을 이야기는 무엇일까요?</label>
+      <textarea id="q12" placeholder="12월에 우리 팀을 어떻게 기억하고 싶나요?"></textarea>
+    </div>
+  </section>
+
+  <!-- 7. 자유 제안 -->
+  <section class="card">
+    <div class="sec-head"><div class="sec-num">7</div><div class="sec-title">자유 제안</div></div>
+    <div class="q">
+      <label class="qlabel" for="q13">우리 팀을 더 재미있고 의미 있게 만들 아이디어가 있다면 자유롭게 적어주세요.</label>
+      <textarea id="q13" placeholder="무엇이든 환영합니다"></textarea>
+    </div>
+    <div class="q">
+      <label class="qlabel" for="q14">마지막으로, 하반기 미사시에서 가장 기대되는 것은 무엇인가요?</label>
+      <textarea id="q14" placeholder="기대되는 한 가지"></textarea>
+    </div>
+  </section>
+
+  <div class="submit-wrap">
+    <button class="submit" id="submitBtn">설문 제출하기 ✨</button>
+    <div class="err-msg" id="errMsg"></div>
+  </div>
+
+  <p class="footnote">
+    완벽하지 않아도 괜찮습니다. 틀린 의견이 없는 심리적 안전지대를 함께 만들어가요.<br>
+    — 미사시 · 미래를 사는 시간
+  </p>
+</div>
+
+<!-- 완료 화면 -->
+<div id="done">
+  <div class="done-star">🌟</div>
+  <h2>소중한 의견 감사합니다</h2>
+  <p>여러분의 작은 의견 하나가 우리 팀의 문화가 됩니다.</p>
+  <p>함께 만들어갈 하반기, 별들의 축제에서 만나요.</p>
+  <div class="quote">"우리의 연결이 누군가의 안전망이 됩니다."</div>
+</div>
+
+<script>
+/* ============================================================
+   ▼▼▼ 여기에 Google Apps Script 웹앱 URL을 붙여넣으세요 ▼▼▼
+   (비워두면 미리보기 모드로 동작하며, 콘솔에 응답이 출력됩니다)
+   ============================================================ */
+const APPS_SCRIPT_URL = "";
+
+/* ---------- 별 배경 생성 ---------- */
+(function(){
+  const sky = document.getElementById('stars');
+  let html = '';
+  for(let i=0;i<90;i++){
+    const s = (Math.random()*1.8+0.5).toFixed(1);
+    html += `<span class="star" style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;animation-delay:${(Math.random()*4).toFixed(1)}s"></span>`;
+  }
+  sky.innerHTML = html;
+})();
+
+/* ---------- 선택지 데이터 ---------- */
+const CHECK = `<svg viewBox="0 0 16 16" fill="none"><path d="M3 8.5L6.5 12L13 4" stroke="#1A0033" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+const Q3_OPTS = ["혼자보다 함께하면 더 꾸준히 할 수 있어서","좋은 사람들과 연결되고 싶어서","새로운 습관을 만들고 싶어서","내가 가진 경험을 나누고 싶어서","팀 운영에 직접 참여해보고 싶어서","기타"];
+const Q7_OPTS = ["모집 게시글 작성","신청자 정리","인증 체크","응원 및 리액션 담당","정보 공유(책, 건강, 글쓰기 등)","이벤트 기획","기록 및 사진 정리","신규 멤버 적응 돕기","기타 역할"];
+const Q9_OPTS = ["서로 칭찬하기","매일 작은 인증","실패해도 다시 시작할 수 있는 분위기","유쾌한 응원과 리액션","정기적인 오프라인 모임","함께 목표를 점검하는 시간","사회에 기여하는 활동","기타"];
+
+/* ---------- 선택지 렌더링 ---------- */
+function isEtc(t){ return t === "기타" || t === "기타 역할"; }
+
+function renderOptions(container, opts, type){
+  const etcId = container.dataset.etc;
+  const name = container.dataset.radio || container.dataset.check;
+  let html = '';
+  opts.forEach((o,i)=>{
+    const id = name+'_'+i;
+    html += `<label class="opt ${type}" for="${id}">
+      <input type="${type==='radio'?'radio':'checkbox'}" id="${id}" name="${name}" value="${o}" ${type==='radio'?`data-radio="${name}"`:''}>
+      <span class="box">${CHECK}</span>
+      <span class="otext">${o}</span>
+    </label>`;
+  });
+  html += `<input type="text" class="etc-input" id="${etcId}" placeholder="기타 의견을 적어주세요">`;
+  container.innerHTML = html;
+
+  // 체크박스 max 제한 + 기타 입력 토글
+  const inputs = container.querySelectorAll('input[type="radio"],input[type="checkbox"]');
+  const etcInput = document.getElementById(etcId);
+  const max = parseInt(container.dataset.max||'0',10);
+  const note = container.parentElement.querySelector('.maxnote');
+
+  inputs.forEach(inp=>{
+    inp.addEventListener('change', ()=>{
+      // sel 클래스
+      if(inp.type==='radio'){
+        container.querySelectorAll('.opt').forEach(l=>l.classList.remove('sel'));
+        inp.closest('.opt').classList.add('sel');
+      } else {
+        inp.closest('.opt').classList.toggle('sel', inp.checked);
+      }
+      // max 제한
+      if(max>0){
+        const checked = container.querySelectorAll('input:checked');
+        if(note) note.textContent = checked.length>0 ? `${checked.length} / ${max}개 선택됨` : '';
+        const reached = checked.length>=max;
+        inputs.forEach(o=>{
+          if(o.type==='checkbox' && !o.checked){
+            o.disabled = reached;
+            o.closest('.opt').classList.toggle('disabled', reached);
+          }
+        });
+      }
+      // 기타 토글
+      const etcChecked = [...container.querySelectorAll('input:checked')].some(c=>isEtc(c.value));
+      etcInput.classList.toggle('show', etcChecked);
+      if(!etcChecked) etcInput.value='';
+    });
+  });
+}
+
+renderOptions(document.querySelector('[data-radio="q3"]'), Q3_OPTS, 'radio');
+renderOptions(document.querySelector('[data-check="q7"]'), Q7_OPTS, 'check');
+renderOptions(document.querySelector('[data-check="q9"]'), Q9_OPTS, 'check');
+
+/* ---------- 진행바 ---------- */
+const fields = ['name','team','q4','q5','q6','q8','q10','q11','q12','q13','q14'];
+function updateProgress(){
+  let filled=0, total=fields.length+3; // +3: q3, q7, q9 그룹
+  fields.forEach(id=>{ const el=document.getElementById(id); if(el && el.value.trim()) filled++; });
+  if(document.querySelector('[name="q3"]:checked')) filled++;
+  if(document.querySelector('[name="q7"]:checked')) filled++;
+  if(document.querySelector('[name="q9"]:checked')) filled++;
+  document.getElementById('progress-bar').style.width = Math.min(100,(filled/total)*100)+'%';
+}
+document.getElementById('form-root').addEventListener('input', updateProgress);
+document.getElementById('form-root').addEventListener('change', updateProgress);
+
+/* ---------- 수집 ---------- */
+function getChecked(name){
+  return [...document.querySelectorAll(`[name="${name}"]:checked`)].map(i=>i.value);
+}
+function collect(){
+  const v = id => (document.getElementById(id)?.value||'').trim();
+  return {
+    제출시각: new Date().toLocaleString('ko-KR'),
+    이름닉네임: v('name'),
+    소속팀: v('team'),
+    지원이유: (document.querySelector('[name="q3"]:checked')?.value)||'',
+    지원이유_기타: v('q3_etc'),
+    얻고싶은것: v('q4'),
+    팀목표: v('q5'),
+    상징적도전: v('q6'),
+    가능역할: getChecked('q7').join(', '),
+    가능역할_기타: v('q7_etc'),
+    자신있는역할: v('q8'),
+    원하는문화: getChecked('q9').join(', '),
+    원하는문화_기타: v('q9_etc'),
+    응원문화아이디어: v('q10'),
+    함께력아이디어: v('q11'),
+    별들의축제이야기: v('q12'),
+    자유제안: v('q13'),
+    가장기대되는것: v('q14')
+  };
+}
+
+/* ---------- 제출 ---------- */
+const btn = document.getElementById('submitBtn');
+const errMsg = document.getElementById('errMsg');
+
+btn.addEventListener('click', async ()=>{
+  errMsg.textContent='';
+  const name=document.getElementById('name').value.trim();
+  const team=document.getElementById('team').value;
+  if(!name){ errMsg.textContent='이름 또는 닉네임을 입력해주세요.'; document.getElementById('name').focus(); return; }
+  if(!team){ errMsg.textContent='현재 소속팀을 선택해주세요.'; document.getElementById('team').focus(); return; }
+
+  const data = collect();
+  btn.disabled=true; btn.textContent='제출 중...';
+
+  try{
+    if(APPS_SCRIPT_URL){
+      await fetch(APPS_SCRIPT_URL,{
+        method:'POST',
+        mode:'no-cors',
+        headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify(data)
+      });
+    } else {
+      console.log('[미리보기 모드] 수집된 응답:', data);
+      await new Promise(r=>setTimeout(r,600));
+    }
+    document.getElementById('form-root').style.display='none';
+    document.getElementById('done').classList.add('show');
+    document.getElementById('progress-bar').style.width='100%';
+    window.scrollTo({top:0,behavior:'smooth'});
+  }catch(e){
+    console.error(e);
+    errMsg.textContent='제출 중 문제가 발생했어요. 잠시 후 다시 시도해주세요.';
+    btn.disabled=false; btn.textContent='설문 제출하기 ✨';
+  }
+});
+</script>
+</body>
+</html>
